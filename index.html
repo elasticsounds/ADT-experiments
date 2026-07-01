@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ADT Showcase</title>
+  <meta name="description" content="ADT Showcase — Accessible Digital Textbook studio, demos, before-and-after conversions, and experiments." />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #161a23;
+      --card-hover: #1c212d;
+      --border: #262c3a;
+      --text: #e7eaf0;
+      --text-dim: #9aa3b2;
+      --accent: #6ea8fe;
+      --radius: 16px;
+      --nav-h: 60px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(110,168,254,0.12), transparent 60%),
+        radial-gradient(900px 500px at -10% 10%, rgba(180,110,254,0.10), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ---------- sticky nav ---------- */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 0 24px;
+      background: rgba(11,13,18,0.72);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav .brand {
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      font-size: 1.05rem;
+      margin-right: auto;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav a.link {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 550;
+      padding: 6px 2px;
+      transition: color 0.15s ease;
+      white-space: nowrap;
+    }
+    .nav a.link:hover { color: var(--text); }
+    .nav-links { display: flex; gap: 22px; overflow-x: auto; }
+    @media (max-width: 640px) {
+      .nav .brand { font-size: 0.98rem; }
+      .nav-links { gap: 16px; }
+      .nav a.link { font-size: 0.85rem; }
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 56px 24px 96px; }
+
+    header.hero { margin-bottom: 16px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(110,168,254,0.10);
+      border: 1px solid rgba(110,168,254,0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      line-height: 1.05;
+      margin: 0 0 16px;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      font-size: clamp(1rem, 2.2vw, 1.2rem);
+      color: var(--text-dim);
+      max-width: 640px;
+      margin: 0;
+    }
+
+    section { scroll-margin-top: calc(var(--nav-h) + 16px); }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin: 64px 0 22px;
+    }
+    .section-head h2 { font-size: 1.5rem; margin: 0; letter-spacing: -0.01em; }
+    .section-head p { margin: 0; color: var(--text-dim); font-size: 0.95rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 22px;
+    }
+
+    /* ---------- cards ---------- */
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      background: var(--card-hover);
+      border-color: var(--accent);
+      box-shadow: 0 18px 40px -20px rgba(0,0,0,0.8);
+    }
+    .overlay { position: absolute; inset: 0; z-index: 1; }
+
+    .icon {
+      height: 168px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.6rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.96);
+      text-shadow: 0 2px 14px rgba(0,0,0,0.35);
+      position: relative;
+    }
+    .icon::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,0.18), transparent 55%);
+    }
+
+    .card-body { padding: 20px 22px 22px; flex: 1; display: flex; flex-direction: column; }
+    .card-title { font-size: 1.15rem; font-weight: 650; margin: 0 0 8px; letter-spacing: -0.01em; }
+    .card-desc { font-size: 0.93rem; color: var(--text-dim); margin: 0 0 18px; flex: 1; }
+    .card-link { font-size: 0.92rem; font-weight: 600; color: var(--accent); display: inline-flex; align-items: center; gap: 6px; }
+    .card:hover .card-link .arrow { transform: translateX(4px); }
+    .arrow { transition: transform 0.18s ease; }
+
+    .repo-link {
+      position: absolute; top: 14px; right: 14px; z-index: 2;
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 9px;
+      background: rgba(8,10,15,0.55);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .repo-link:hover { background: rgba(8,10,15,0.85); transform: scale(1.08); }
+    .repo-link svg { width: 19px; height: 19px; fill: currentColor; }
+
+    /* ---------- featured (ADT Studio) ---------- */
+    .featured {
+      position: relative;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .featured:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 18px 40px -20px rgba(0,0,0,0.8); }
+    .featured .icon { height: 100%; min-height: 200px; font-size: 4.6rem; }
+    .featured .card-body { padding: 32px 34px; justify-content: center; }
+    .featured .card-title { font-size: 1.6rem; }
+    .featured .card-desc { font-size: 1rem; flex: none; margin-bottom: 16px; }
+    @media (max-width: 640px) {
+      .featured { grid-template-columns: 1fr; }
+      .featured .icon { min-height: 150px; }
+    }
+
+    /* ---------- before & after ---------- */
+    .ba-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+    .ba-title { font-size: 1.1rem; font-weight: 650; margin: 0 0 18px; }
+    .ba-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 760px) { .ba-pair { grid-template-columns: 1fr; } }
+    .ba-item .ba-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.78rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .ba-label .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .ba-item.before .ba-label { color: #e3a857; }
+    .ba-item.before .dot { background: #e3a857; }
+    .ba-item.after .ba-label { color: #5ec98b; }
+    .ba-item.after .dot { background: #5ec98b; }
+    .ba-frame {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0e1118;
+    }
+    .ba-frame img { display: block; width: 100%; height: auto; }
+    .ba-placeholder {
+      aspect-ratio: 16 / 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      color: var(--text-dim); text-align: center; padding: 20px;
+      border: 1px dashed var(--border); border-radius: 12px;
+      background: repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0 12px, transparent 12px 24px);
+    }
+    .ba-placeholder .ph-icon { font-size: 2rem; opacity: 0.7; }
+    .ba-placeholder code { font-size: 0.82rem; color: var(--text); background: rgba(255,255,255,0.06); padding: 2px 7px; border-radius: 5px; }
+
+    footer {
+      margin-top: 80px; padding-top: 28px;
+      border-top: 1px solid var(--border);
+      color: var(--text-dim); font-size: 0.9rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="#top">ADT Showcase</a>
+    <div class="nav-links">
+      <a class="link" href="#adt-studio">ADT Studio</a>
+      <a class="link" href="#adt-demos">ADT Demos</a>
+      <a class="link" href="#before-after">Before &amp; After</a>
+      <a class="link" href="#experiments">ADT Experiments</a>
+    </div>
+  </nav>
+
+  <div class="wrap" id="top">
+    <header class="hero">
+      <span class="eyebrow">Showcase</span>
+      <h1>ADT Showcase</h1>
+      <p class="lead">The studio, live demos, before-and-after conversions, and experiments behind Accessible Digital Textbooks.</p>
+    </header>
+
+    <section id="adt-studio">
+      <div class="section-head"><h2>ADT Studio</h2></div>
+      <div id="studio-mount"></div>
+    </section>
+
+    <section id="adt-demos">
+      <div class="section-head">
+        <h2>ADT Demos</h2>
+        <p>Accessible Digital Textbooks generated with AI, adapted by country.</p>
+      </div>
+      <div class="grid" id="grid-demos"></div>
+    </section>
+
+    <section id="before-after">
+      <div class="section-head">
+        <h2>Before &amp; After</h2>
+        <p>From an original PDF to a converted ADT.</p>
+      </div>
+      <div id="ba-mount"></div>
+    </section>
+
+    <section id="experiments">
+      <div class="section-head">
+        <h2>ADT Experiments</h2>
+        <p>Tools and prototypes used to build and extend ADTs.</p>
+      </div>
+      <div class="grid" id="grid-experiments"></div>
+    </section>
+
+    <footer>
+      <p>Single static <code>index.html</code> — no build step. Edit the lists at the top of the script to add items; drop screenshots in <code>images/</code> for Before &amp; After.</p>
+    </footer>
+  </div>
+
+  <script>
+    /* =====================================================================
+       EDIT YOUR CONTENT HERE
+    ====================================================================== */
+
+    // The featured ADT Studio card.
+    const STUDIO = {
+      name: "ADT Studio",
+      desc: "Authoring environment for creating Accessible Digital Textbooks — the tool the demos below are built with.",
+      emoji: "🎨",
+      live: "https://unicef.github.io/adt-studio/",
+      repo: "https://github.com/unicef/adt-studio",
+    };
+
+    // AI-generated ADT demos (country cards).
+    const DEMOS = [
+      { name: "Uruguay — Guazubirá", desc: "ADT deployed with ANEP.",      emoji: "🇺🇾", live: "https://libros.anep.edu.uy/guazubira/" },
+      { name: "Uruguay — Quiz Demo", desc: "Interactive quiz demo.",        emoji: "🇺🇾", live: "https://unicef.github.io/adt-quiz-demo/" },
+      { name: "Brazil",              desc: "AI-generated ADT demo.",        emoji: "🇧🇷", live: "https://elasticsounds.github.io/adt-brazil-demo/" },
+      { name: "Finland",             desc: "AI-generated ADT demo (Sonoma).", emoji: "🇫🇮", live: "https://unicef.github.io/adt-sonoma-demo/" },
+      { name: "Tanzania — Urafiki",  desc: "AI-generated ADT demo.",        emoji: "🇹🇿", live: "https://elasticsounds.github.io/ADT-Urafiki/sec_p3_s0.html" },
+      { name: "El Salvador",         desc: "Manual de autocuidados.",       emoji: "🇸🇻", live: "https://unicef.github.io/ADT-manual-autocuidados/index.html" },
+      { name: "Ethiopia",            desc: "AI-generated ADT demo.",        emoji: "🇪🇹", live: "https://elasticsounds.github.io/adt-ethiopia-test/" },
+      { name: "Bhutan — Momo Storybook", desc: "AI-generated storybook ADT.", emoji: "🇧🇹", live: "https://unicef.github.io/adt-momo-storybook/" },
+    ];
+
+    // Before & After comparisons.
+    // Put your two-page screenshots in the images/ folder and reference them here.
+    // `before` = original PDF spread, `after` = converted ADT spread.
+    // Until an image file exists at the path, a placeholder shows the expected filename.
+    const BEFORE_AFTER = [
+      {
+        title: "Sample Textbook",
+        before: "images/sample-before.png",
+        after:  "images/sample-after.png",
+      },
+    ];
+
+    // Tools & experiments.
+    const EXPERIMENTS = [
+      { name: "LayerPDF",                desc: "Layered, interactive PDF viewer for the web.", emoji: "📄", live: "https://elasticsounds.github.io/LayerPDF/", repo: "https://github.com/elasticsounds/LayerPDF" },
+      { name: "ADT Utils",               desc: "Shared utilities and tooling for building ADTs.", emoji: "🛠️", repo: "https://github.com/unicef/adt-utils" },
+      { name: "Comic Audiobook Builder", desc: "Turn comics into narrated, accessible audiobooks.", emoji: "🎧", live: "https://elasticsounds.github.io/comic-audiobook-builder/", repo: "https://github.com/elasticsounds/comic-audiobook-builder" },
+    ];
+
+    /* ---------- rendering (no need to edit below) ---------- */
+
+    const GH_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
+
+    function hashHue(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 360;
+      return h;
+    }
+    function initials(name) {
+      return name.replace(/[—–-].*$/, "").split(/\s+/).filter(Boolean)
+        .slice(0, 2).map(w => w[0].toUpperCase()).join("");
+    }
+    function iconGradient(name) {
+      const hue = hashHue(name), hue2 = (hue + 40) % 360;
+      return `linear-gradient(135deg, hsl(${hue} 70% 42%), hsl(${hue2} 75% 32%))`;
+    }
+
+    function buildCard(item, featured) {
+      const url = item.live || item.repo;
+      const isRepoOnly = !item.live && item.repo;
+      const linkLabel = isRepoOnly ? "View on GitHub" : (featured ? "Open ADT Studio" : "Open experiment");
+      const card = document.createElement("div");
+      card.className = featured ? "featured" : "card";
+      card.innerHTML = `
+        <a class="overlay" href="${url}" target="_blank" rel="noopener" aria-label="${linkLabel}: ${item.name}"></a>
+        <div class="icon">${item.emoji || initials(item.name)}</div>
+        <div class="card-body">
+          <h3 class="card-title">${item.name}</h3>
+          <p class="card-desc">${item.desc}</p>
+          <span class="card-link">${linkLabel} <span class="arrow">→</span></span>
+        </div>`;
+      card.querySelector(".icon").style.background = iconGradient(item.name);
+      if (item.repo && item.live) {
+        const repo = document.createElement("a");
+        repo.className = "repo-link";
+        repo.href = item.repo;
+        repo.target = "_blank";
+        repo.rel = "noopener";
+        repo.title = "View source on GitHub";
+        repo.setAttribute("aria-label", "View source on GitHub: " + item.name);
+        repo.innerHTML = GH_ICON;
+        card.appendChild(repo);
+      }
+      return card;
+    }
+
+    function renderGrid(list, id) {
+      const grid = document.getElementById(id);
+      list.forEach(item => grid.appendChild(buildCard(item, false)));
+    }
+
+    function baItem(kind, label, src) {
+      const wrap = document.createElement("div");
+      wrap.className = "ba-item " + kind;
+      const frame = `
+        <div class="ba-frame">
+          <img src="${src}" alt="${label}"
+               onerror="this.closest('.ba-frame').innerHTML='<div class=\\'ba-placeholder\\'><div class=\\'ph-icon\\'>🖼️</div><div>Add screenshot</div><code>${src}</code></div>'">
+        </div>`;
+      wrap.innerHTML = `<div class="ba-label"><span class="dot"></span>${label}</div>` + frame;
+      return wrap;
+    }
+
+    function renderBeforeAfter(list, id) {
+      const mount = document.getElementById(id);
+      list.forEach(ex => {
+        const card = document.createElement("div");
+        card.className = "ba-card";
+        if (ex.title) {
+          const h = document.createElement("h3");
+          h.className = "ba-title";
+          h.textContent = ex.title;
+          card.appendChild(h);
+        }
+        const pair = document.createElement("div");
+        pair.className = "ba-pair";
+        pair.appendChild(baItem("before", "Before — Original PDF", ex.before));
+        pair.appendChild(baItem("after", "After — ADT", ex.after));
+        card.appendChild(pair);
+        mount.appendChild(card);
+      });
+    }
+
+    document.getElementById("studio-mount").appendChild(buildCard(STUDIO, true));
+    renderGrid(DEMOS, "grid-demos");
+    renderBeforeAfter(BEFORE_AFTER, "ba-mount");
+    renderGrid(EXPERIMENTS, "grid-experiments");
+  </script>
+</body>
+</html>
